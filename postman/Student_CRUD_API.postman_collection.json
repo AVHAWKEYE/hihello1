@@ -1,0 +1,199 @@
+{
+  "info": {
+    "_postman_id": "student-crud-api-collection",
+    "name": "Student CRUD API",
+    "description": "Complete CRUD operations for the Student REST API built with Express.js",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "string",
+      "description": "Set this to an ID returned from GET All or POST requests"
+    }
+  ],
+  "item": [
+    {
+      "name": "🏠 API Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": ["/"]
+        },
+        "description": "Get API info and list of all available endpoints"
+      }
+    },
+    {
+      "name": "📋 GET All Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "Retrieve all students"
+      }
+    },
+    {
+      "name": "📋 GET Students with Filters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students?course=Computer&grade=A",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"],
+          "query": [
+            { "key": "course", "value": "Computer", "description": "Filter by course name (partial match)" },
+            { "key": "grade",  "value": "A",         "description": "Filter by exact grade" },
+            { "key": "name",   "value": "",           "description": "Filter by student name (partial match)", "disabled": true }
+          ]
+        },
+        "description": "Retrieve students filtered by course/grade/name"
+      }
+    },
+    {
+      "name": "🔍 GET Student By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Retrieve a single student by their UUID. Set the 'studentId' variable first."
+      }
+    },
+    {
+      "name": "➕ POST Create Student",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Frank Miller\",\n  \"email\": \"frank.miller@university.edu\",\n  \"age\": 22,\n  \"course\": \"Artificial Intelligence\",\n  \"grade\": \"A+\",\n  \"enrollmentYear\": 2024\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "Create a new student. Required: name, email, age, course. Optional: grade, enrollmentYear."
+      }
+    },
+    {
+      "name": "✏️ PUT Update Student (Full)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Frank Miller Updated\",\n  \"email\": \"frank.updated@university.edu\",\n  \"age\": 23,\n  \"course\": \"Machine Learning\",\n  \"grade\": \"A\",\n  \"enrollmentYear\": 2024\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Full update – all fields must be provided. Set 'studentId' variable."
+      }
+    },
+    {
+      "name": "🔧 PATCH Update Student (Partial)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grade\": \"B+\",\n  \"age\": 24\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Partial update – only the fields you provide will be updated. Set 'studentId' variable."
+      }
+    },
+    {
+      "name": "🗑️ DELETE Student By ID",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Delete a single student by their UUID. Set 'studentId' variable."
+      }
+    },
+    {
+      "name": "🔥 DELETE All Students",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "⚠️ Deletes ALL students from the data store. Use with caution!"
+      }
+    },
+    {
+      "name": "❌ GET Non-existent Student (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/invalid-id-here",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "invalid-id-here"]
+        },
+        "description": "Demonstrates the 404 error response for a non-existent student"
+      }
+    },
+    {
+      "name": "❌ POST Invalid Student (400 Validation)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"age\": 5,\n  \"course\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "Demonstrates the 400 validation error response"
+      }
+    }
+  ]
+}

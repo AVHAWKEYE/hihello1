@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎓 Student Management Portal</title>
+  <meta name="description" content="A beautiful glassmorphism student data management portal with full CRUD operations." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Animated background orbs -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="header glass">
+      <div class="header-left">
+        <div class="logo">🎓</div>
+        <div>
+          <h1 class="header-title">Student Management Portal</h1>
+          <p class="header-sub">Express REST API · Live Data</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="stat-pill" id="stat-total">
+          <span class="stat-dot dot-blue"></span>
+          <span id="total-count">0</span> Students
+        </div>
+        <button class="btn btn-primary" id="btn-add" onclick="openModal()">
+          <span>＋</span> Add Student
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Stats Row ── -->
+    <div class="stats-row">
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:rgba(99,102,241,0.25)">📚</div>
+        <div>
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value" id="sc-total">—</div>
+        </div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.25)">🏆</div>
+        <div>
+          <div class="stat-label">Top Grade (A+)</div>
+          <div class="stat-value" id="sc-aplus">—</div>
+        </div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.25)">🎯</div>
+        <div>
+          <div class="stat-label">Avg Age</div>
+          <div class="stat-value" id="sc-age">—</div>
+        </div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.25)">🏛️</div>
+        <div>
+          <div class="stat-label">Courses</div>
+          <div class="stat-value" id="sc-courses">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Filter Bar ── -->
+    <div class="filter-bar glass">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-name" placeholder="Search by name..." oninput="applyFilters()" />
+      </div>
+      <select id="filter-course" onchange="applyFilters()">
+        <option value="">All Courses</option>
+      </select>
+      <select id="filter-grade" onchange="applyFilters()">
+        <option value="">All Grades</option>
+        <option>A+</option><option>A</option><option>A-</option>
+        <option>B+</option><option>B</option><option>B-</option>
+        <option>C+</option><option>C</option><option>C-</option>
+        <option>D</option><option>F</option>
+      </select>
+      <button class="btn btn-ghost" onclick="clearFilters()">✕ Clear</button>
+      <button class="btn btn-ghost" onclick="loadStudents()" style="margin-left:auto">↺ Refresh</button>
+    </div>
+
+    <!-- ── Table Card ── -->
+    <div class="table-card glass">
+      <div id="loading" class="loader-wrap">
+        <div class="spinner"></div>
+        <p>Loading students…</p>
+      </div>
+
+      <div id="empty-state" class="empty-state" style="display:none">
+        <div class="empty-icon">🎓</div>
+        <h3>No students found</h3>
+        <p>Try adjusting your filters or add a new student.</p>
+      </div>
+
+      <div id="table-wrap" style="display:none">
+        <table id="student-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Age</th>
+              <th>Course</th>
+              <th>Grade</th>
+              <th>Year</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- ── Modal ── -->
+  <div id="modal-overlay" class="modal-overlay" onclick="handleOverlayClick(event)">
+    <div class="modal glass" id="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Student</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <form id="student-form" onsubmit="submitForm(event)">
+        <input type="hidden" id="form-id" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-name">Full Name *</label>
+            <input type="text" id="form-name" placeholder="e.g. Alice Johnson" required />
+          </div>
+          <div class="form-group">
+            <label for="form-email">Email *</label>
+            <input type="email" id="form-email" placeholder="alice@university.edu" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-age">Age *</label>
+            <input type="number" id="form-age" placeholder="18–40" min="16" max="100" required />
+          </div>
+          <div class="form-group">
+            <label for="form-course">Course *</label>
+            <input type="text" id="form-course" placeholder="e.g. Computer Science" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-grade">Grade</label>
+            <select id="form-grade">
+              <option value="">— Select —</option>
+              <option>A+</option><option>A</option><option>A-</option>
+              <option>B+</option><option>B</option><option>B-</option>
+              <option>C+</option><option>C</option><option>C-</option>
+              <option>D</option><option>F</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="form-year">Enrollment Year</label>
+            <input type="number" id="form-year" placeholder="2024" min="2000" max="2026" />
+          </div>
+        </div>
+
+        <div id="form-error" class="form-error" style="display:none"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="form-submit">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Delete Confirm Modal ── -->
+  <div id="delete-overlay" class="modal-overlay" onclick="handleDeleteOverlay(event)">
+    <div class="modal modal-sm glass" id="delete-box">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <button class="modal-close" onclick="closeDelete()">✕</button>
+      </div>
+      <p class="delete-msg">Are you sure you want to delete <strong id="delete-name"></strong>? This cannot be undone.</p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeDelete()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ── -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
